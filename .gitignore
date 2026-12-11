@@ -1,0 +1,12 @@
+# Archivos generados por Gradle / Android Studio
+build/
+.gradle/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# macOS
+.DS_Store
