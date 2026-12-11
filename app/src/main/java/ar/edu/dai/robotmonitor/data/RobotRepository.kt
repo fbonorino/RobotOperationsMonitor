@@ -69,6 +69,10 @@ class RobotRepository(private val client: ApiClient, private val dao: RobotDao) 
             if (reply.accepted) OperationState.Aceptada(reply.detail) else OperationState.Rechazada(reply.detail)
         } catch (e: CancellationException) {
             throw e
+        } catch (e: HttpException) {
+            // Un 4xx es una respuesta explícita de que no se procesó. 408 y 5xx no aseguran nada.
+            if (e.code() in 400..499 && e.code() != 408) OperationState.Rechazada("HTTP ${e.code()}")
+            else OperationState.Desconocida("HTTP ${e.code()}")
         } catch (e: SocketTimeoutException) {
             OperationState.Desconocida("Tiempo de espera agotado")
         } catch (e: Exception) {

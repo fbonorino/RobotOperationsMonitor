@@ -93,9 +93,11 @@ class RobotViewModel(
     // Combino Room + estado de pantalla + reloj. Se recalcula cuando cambia cualquiera.
     val state: StateFlow<RobotUiState> =
         combine(fleet.filterNotNull(), repository.lastSync, ui, clock, repository.operaciones) { robots, lastSync, s, now, ops ->
+            // Hay datos si hubo una sync exitosa o si Room ya tiene robots (ej. base migrada sin sync_meta).
+            val hayDatos = lastSync != null || robots.isNotEmpty()
             val status = when {
-                lastSync == null && s.error != null -> FleetStatus.ERROR_SIN_DATOS
-                lastSync == null -> FleetStatus.CARGA_INICIAL
+                !hayDatos && s.error != null -> FleetStatus.ERROR_SIN_DATOS
+                !hayDatos -> FleetStatus.CARGA_INICIAL
                 s.error != null -> FleetStatus.ERROR_CON_DATOS
                 robots.isEmpty() -> FleetStatus.VACIA_CONFIRMADA
                 else -> FleetStatus.CON_DATOS
@@ -150,7 +152,6 @@ class RobotViewModel(
         val robot = fleet.value?.find { it.id == id } ?: return
         if (motivoBloqueo(robot, System.currentTimeMillis(), id in ui.value.enCurso) != null) return
         // Marco EnCurso antes del launch: si llega un segundo toque ya lo ve y no pasa la validación.
-        // Lo hago en memoria porque guardar en Room es asíncrono y no serviría como guard.
         ui.update { it.copy(enCurso = it.enCurso + id) }
         viewModelScope.launch {
             try {

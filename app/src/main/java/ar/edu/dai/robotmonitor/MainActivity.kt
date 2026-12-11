@@ -109,13 +109,13 @@ fun RobotScreen(
 private fun FleetStatusText(state: RobotUiState) {
     val hora = state.lastSync?.let {
         DateTimeFormatter.ofPattern("HH:mm:ss").format(Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()))
-    }
+    } ?: "hora desconocida"
     val (text, isError) = when (state.fleetStatus) {
         FleetStatus.CARGA_INICIAL -> "Cargando flota..." to false
-        FleetStatus.CON_DATOS -> "Flota actualizada a las $hora" to false
-        FleetStatus.VACIA_CONFIRMADA -> "Flota vacía confirmada (consulta de las $hora)" to false
+        FleetStatus.CON_DATOS -> "Flota actualizada ($hora)" to false
+        FleetStatus.VACIA_CONFIRMADA -> "Flota vacía confirmada ($hora)" to false
         FleetStatus.ERROR_SIN_DATOS -> "${state.error}. No hay datos almacenados." to true
-        FleetStatus.ERROR_CON_DATOS -> "${state.error}. Se muestran los datos guardados de las $hora." to true
+        FleetStatus.ERROR_CON_DATOS -> "${state.error}. Se muestran los datos guardados ($hora)." to true
     }
     Text(text, style = MaterialTheme.typography.bodyMedium,
         color = if (isError) MaterialTheme.colorScheme.error else Color.Unspecified)

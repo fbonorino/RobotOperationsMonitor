@@ -25,17 +25,14 @@ data class RobotEntity(
     val updatedAt: Long
 )
 
-// Tabla de una sola fila (id = 0) con la hora de la última consulta exitosa.
-// La agregué porque con la tabla de robots vacía no se puede saber si la flota
-// está confirmada vacía o si nunca se sincronizó (por ejemplo al reabrir la app).
+// Hora del último GET exitoso (fila única): distingue flota vacía de nunca sincronizado.
 @Entity(tableName = "sync_meta")
 data class SyncMetaEntity(
     @PrimaryKey val id: Int = 0,
     val lastSuccessAt: Long
 )
 
-// Última solicitud de cada robot. No lo pedía la consigna, pero me pareció lógico
-// que una solicitud en curso o con resultado desconocido no desaparezca si se cierra la app.
+// Última solicitud de cada robot. No lo pedía la consigna, pero me pareció lógico que no se pierda al cerrar la app.
 // state: EN_CURSO, ACEPTADA, RECHAZADA o DESCONOCIDA.
 @Entity(tableName = "operations")
 data class OperationEntity(

@@ -7,7 +7,6 @@ import ar.edu.dai.robotmonitor.mock.MockSettings
 import ar.edu.dai.robotmonitor.remote.ApiClient
 
 // Armo las dependencias acá para tener una sola instancia por proceso.
-// Antes se creaban en onCreate y se recreaban en cada rotación.
 class RobotApp : Application() {
     val repository: RobotRepository by lazy {
         RobotRepository(ApiClient(MockSettings(this)), RobotDatabase.get(this).robotDao())
